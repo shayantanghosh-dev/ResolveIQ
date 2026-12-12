@@ -1,0 +1,72 @@
+# Maven
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Eclipse / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# VS Code
+.vscode/
+
+# Environment Variables and Secrets
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-secret.properties
+application-secrets.properties
+
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
+# Logs
+*.log
+logs/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Node.js
+node_modules/
+
+# Temporary Files
+*.tmp
+*.bak
+
+# Local Database Backups
+backups/
+# Local security scan output
+osv-report.json
+dependency-tree.txt

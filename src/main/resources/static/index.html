@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="ResolveIQ - IT Service Desk and SLA Analytics">
+
+    <title>ResolveIQ | IT Service Desk</title>
+
+    <link rel="stylesheet" href="/css/style.css?v=rolefix1">
+
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- ======================================
+             SIDEBAR
+        ======================================= -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="brand">
+
+                <div class="brand-logo">R</div>
+
+                <div>
+                    <h1>ResolveIQ</h1>
+                    <p>IT Service Desk</p>
+                </div>
+
+            </div>
+
+            <div class="workspace-label">
+                WORKSPACE
+            </div>
+
+            <nav class="sidebar-nav"
+                 aria-label="Main navigation">
+
+                <button type="button"
+                        class="nav-item active"
+                        data-page="overview">
+
+                    <span class="nav-icon">&#9638;</span>
+                    <span>Overview</span>
+
+                </button>
+
+                <button type="button"
+                        class="nav-item"
+                        data-page="tickets">
+
+                    <span class="nav-icon">&#9776;</span>
+                    <span>Tickets</span>
+
+                </button>
+
+                <button type="button"
+                        class="nav-item"
+                        data-page="technicians">
+
+                    <span class="nav-icon">&#9823;</span>
+                    <span>Technicians</span>
+
+                </button>
+
+                <button type="button"
+                        class="nav-item"
+                        data-page="sla">
+
+                    <span class="nav-icon">&#9201;</span>
+                    <span>SLA Policies</span>
+
+                </button>
+
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <div class="system-indicator">
+                    <span class="indicator-dot"
+                          id="systemStatusDot"></span>
+
+                    <span id="systemStatus">
+                        Connection not checked
+                    </span>
+                </div>
+
+                <p>ResolveIQ v1.0</p>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ======================================
+             MAIN APPLICATION
+        ======================================= -->
+
+        <main class="main-content">
+
+            <!-- TOP HEADER -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button type="button"
+                            class="icon-button menu-toggle"
+                            id="menuToggle"
+                            aria-label="Toggle navigation"
+                            aria-controls="sidebar"
+                            aria-expanded="false">
+                        &#9776;
+                    </button>
+
+                    <div class="breadcrumb">
+
+                        <span>Workspace</span>
+
+                        <span>/</span>
+
+                        <strong id="breadcrumbPage">
+                            Overview
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="topbar-actions">
+                    <a class="btn btn-secondary" href="/account.html">Account</a>
+                    <button type="button" class="btn btn-secondary logout-top" id="logoutButton">Log out</button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="refreshButton">
+
+                        &#8635; Refresh
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="createTicketButton">
+
+                        + Create Ticket
+
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <div class="page-container">
+
+                <!-- ==================================
+                     PAGE 1: DASHBOARD OVERVIEW
+                =================================== -->
+
+                <section class="page active"
+                         id="page-overview">
+
+                    <div class="page-heading">
+
+                        <div>
+                            <span class="eyebrow">
+                                SERVICE OPERATIONS
+                            </span>
+
+                            <h2>Dashboard Overview</h2>
+
+                            <p>
+                                Monitor support operations,
+                                ticket performance and SLA compliance.
+                            </p>
+                        </div>
+
+                        <div class="date-display"
+                             id="currentDate">
+                            Service desk overview
+                        </div>
+
+                    </div>
+
+
+                    <!-- SIX KPI CARDS -->
+
+                    <div class="kpi-grid">
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-top">
+
+                                <span>Total Tickets</span>
+
+                                <div class="kpi-icon blue">
+                                    &#9776;
+                                </div>
+
+                            </div>
+
+                            <h3 id="totalTickets">--</h3>
+
+                            <p>All recorded support tickets</p>
+
+                        </article>
+
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-top">
+
+                                <span>Active Tickets</span>
+
+                                <div class="kpi-icon amber">
+                                    &#9684;
+                                </div>
+
+                            </div>
+
+                            <h3 id="activeTickets">--</h3>
+
+                            <p>Tickets awaiting completion</p>
+
+                        </article>
+
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-top">
+
+                                <span>Completed Tickets</span>
+
+                                <div class="kpi-icon green">
+                                    &#10003;
+                                </div>
+
+                            </div>
+
+                            <h3 id="completedTickets">--</h3>
+
+                            <p>Resolved and closed tickets</p>
+
+                        </article>
+
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-top">
+
+                                <span>Overdue Tickets</span>
+
+                                <div class="kpi-icon red">
+                                    !
+                                </div>
+
+                            </div>
+
+                            <h3 id="overdueTickets">--</h3>
+
+                            <p>Active tickets beyond SLA</p>
+
+                        </article>
+
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-top">
+
+                                <span>Avg. Resolution Time</span>
+
+                                <div class="kpi-icon purple">
+                                    &#9201;
+                                </div>
+
+                            </div>
+
+                            <h3 id="averageResolutionHours">--</h3>
+
+                            <p>Average resolution duration</p>
+
+                        </article>
+
+
+                        <article class="kpi-card">
+
+                            <div class="kpi-top">
+
+                                <span>SLA Compliance</span>
+
+                                <div class="kpi-icon teal">
+                                    %
+                                </div>
+
+                            </div>
+
+                            <h3 id="slaComplianceRate">--</h3>
+
+                            <p>Tickets resolved within SLA</p>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- ANALYTICS SECTION -->
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Service Analytics</h3>
+
+                            <p>
+                                Understand ticket trends and
+                                operational performance.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- SEVEN CHART CONTAINERS -->
+
+                    <div class="chart-grid">
+
+                        <!-- Chart 1 -->
+
+                        <article class="panel chart-card chart-wide">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Monthly Ticket Trends</h3>
+                                    <p>Ticket volume over time</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="monthlyTrendsChart"
+                                        role="img"
+                                        aria-label="Monthly ticket trends">
+                                    Monthly ticket trends
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+
+                        <!-- Chart 2 -->
+
+                        <article class="panel chart-card">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Ticket Status</h3>
+                                    <p>Current ticket distribution</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="statusDistributionChart"
+                                        role="img"
+                                        aria-label="Ticket status distribution">
+                                    Ticket status distribution
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+
+                        <!-- Chart 3 -->
+
+                        <article class="panel chart-card">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Tickets by Category</h3>
+                                    <p>Common support requirements</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="categoryDistributionChart"
+                                        role="img"
+                                        aria-label="Ticket category distribution">
+                                    Ticket category distribution
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+
+                        <!-- Chart 4 -->
+
+                        <article class="panel chart-card">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Priority Distribution</h3>
+                                    <p>Ticket urgency breakdown</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="priorityDistributionChart"
+                                        role="img"
+                                        aria-label="Ticket priority distribution">
+                                    Ticket priority distribution
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+
+                        <!-- Chart 5 -->
+
+                        <article class="panel chart-card">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Tickets by Department</h3>
+                                    <p>Department-wise support demand</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="departmentDistributionChart"
+                                        role="img"
+                                        aria-label="Department ticket distribution">
+                                    Department ticket distribution
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+
+                        <!-- Chart 6 -->
+
+                        <article class="panel chart-card">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>SLA Performance</h3>
+                                    <p>Service deadline performance</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="slaDistributionChart"
+                                        role="img"
+                                        aria-label="SLA performance distribution">
+                                    SLA performance distribution
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+
+                        <!-- Chart 7 -->
+
+                        <article class="panel chart-card chart-wide">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Technician Workload</h3>
+                                    <p>Support workload allocation</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-body">
+
+                                <canvas id="technicianWorkloadChart"
+                                        role="img"
+                                        aria-label="Technician workload">
+                                    Technician workload
+                                </canvas>
+
+                            </div>
+
+                        </article>
+
+                    </div>
+
+
+                    <!-- RECENT TICKETS -->
+
+                    <article class="panel recent-tickets">
+
+                        <div class="panel-heading">
+
+                            <div>
+                                <h3>Recent Tickets</h3>
+                                <p>Latest support requests</p>
+                            </div>
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    id="viewAllTickets">
+
+                                View all tickets
+
+                            </button>
+
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Ticket ID</th>
+                                        <th scope="col">Subject</th>
+                                        <th scope="col">Priority</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">SLA</th>
+                                        <th scope="col">Created</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recentTicketsBody">
+
+                                    <tr>
+                                        <td colspan="6"
+                                            class="empty-state">
+                                            Ticket data will appear here.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- ==================================
+                     PAGE 2: TICKET MANAGEMENT
+                =================================== -->
+
+                <section class="page"
+                         id="page-tickets"
+                         hidden>
+
+                    <div class="page-heading">
+
+                        <div>
+                            <span class="eyebrow">
+                                SERVICE MANAGEMENT
+                            </span>
+
+                            <h2>Tickets</h2>
+
+                            <p>
+                                Search, manage and track
+                                employee support requests.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- SEARCH AND FILTERS -->
+
+                    <article class="panel filter-panel">
+
+                        <form id="ticketFilterForm">
+
+                            <div class="search-row">
+
+                                <div class="form-group search-group">
+
+                                    <label for="keywordFilter">
+                                        Search tickets
+                                    </label>
+
+                                    <input type="search"
+                                           id="keywordFilter"
+                                           name="keyword"
+                                           placeholder="Search by title or keyword...">
+
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+
+                                    Search
+
+                                </button>
+
+                                <button type="reset"
+                                        class="btn btn-secondary"
+                                        id="resetFilters">
+
+                                    Reset
+
+                                </button>
+
+                            </div>
+
+
+                            <div class="filter-grid">
+
+                                <div class="form-group">
+
+                                    <label for="statusFilter">
+                                        Status
+                                    </label>
+
+                                    <select id="statusFilter"
+                                            name="status">
+
+                                        <option value="">All statuses</option>
+                                        <option value="OPEN">Open</option>
+                                        <option value="ASSIGNED">Assigned</option>
+                                        <option value="IN_PROGRESS">In progress</option>
+                                        <option value="RESOLVED">Resolved</option>
+                                        <option value="CLOSED">Closed</option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="priorityFilter">
+                                        Priority
+                                    </label>
+
+                                    <select id="priorityFilter"
+                                            name="priority">
+
+                                        <option value="">All priorities</option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="categoryFilter">
+                                        Category
+                                    </label>
+
+                                    <select id="categoryFilter"
+                                            name="categoryId">
+
+                                        <option value="">All categories</option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="technicianFilter">
+                                        Technician
+                                    </label>
+
+                                    <select id="technicianFilter"
+                                            name="technicianId">
+
+                                        <option value="">All technicians</option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="slaFilter">
+                                        SLA Status
+                                    </label>
+
+                                    <select id="slaFilter"
+                                            name="slaStatus">
+
+                                        <option value="">All SLA statuses</option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </article>
+
+
+                    <!-- TICKET TABLE -->
+
+                    <article class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+                                <h3>Support Tickets</h3>
+
+                                <p id="ticketCount">
+                                    Ticket records
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table class="ticket-table">
+
+                                <thead>
+
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Subject</th>
+                                        <th scope="col">Employee</th>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Priority</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Technician</th>
+                                        <th scope="col">SLA</th>
+                                        <th scope="col">Deadline</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="ticketsTableBody">
+
+                                    <tr>
+                                        <td colspan="10"
+                                            class="empty-state">
+
+                                            Ticket data will appear here.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- ==================================
+                     PAGE 3: TECHNICIANS
+                =================================== -->
+
+                <section class="page"
+                         id="page-technicians"
+                         hidden>
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <span class="eyebrow">
+                                RESOURCE MANAGEMENT
+                            </span>
+
+                            <h2>Technicians</h2>
+
+                            <p>
+                                View support personnel
+                                and technician availability.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <article class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+                                <h3>Support Team</h3>
+
+                                <p id="technicianCount">
+                                    Technician records
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Name</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Specialization</th>
+                                        <th scope="col">Availability</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="techniciansTableBody">
+
+                                    <tr>
+                                        <td colspan="5"
+                                            class="empty-state">
+
+                                            Technician data will appear here.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- ==================================
+                     PAGE 4: SLA POLICIES
+                =================================== -->
+
+                <section class="page"
+                         id="page-sla"
+                         hidden>
+
+                    <div class="page-heading">
+
+                        <div>
+
+                            <span class="eyebrow">
+                                SERVICE GOVERNANCE
+                            </span>
+
+                            <h2>SLA Policies</h2>
+
+                            <p>
+                                View configured service
+                                resolution deadlines.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="info-banner">
+
+                        <strong>Service Level Agreement</strong>
+
+                        <p>
+                            Ticket resolution deadlines are
+                            calculated using priority-based
+                            SLA policies configured in the database.
+                        </p>
+
+                    </div>
+
+                    <article class="panel">
+
+                        <div class="panel-heading">
+
+                            <div>
+                                <h3>Resolution Policies</h3>
+
+                                <p>Configured service commitments</p>
+                            </div>
+
+                        </div>
+
+                        <div class="table-wrapper">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+                                        <th scope="col">Policy ID</th>
+                                        <th scope="col">Priority</th>
+                                        <th scope="col">Resolution Hours</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="slaPoliciesTableBody">
+
+                                    <tr>
+                                        <td colspan="3"
+                                            class="empty-state">
+
+                                            SLA policies will appear here.
+
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+            </div>
+
+
+            <footer class="main-footer">
+
+                <span>
+                    ResolveIQ — IT Service Desk &amp; SLA Analytics
+                </span>
+
+                <span>Version 1.0</span>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- ==========================================
+         CREATE TICKET MODAL
+    =========================================== -->
+
+    <dialog class="modal"
+            id="createTicketModal"
+            aria-labelledby="createTicketTitle">
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2 id="createTicketTitle">
+                    Create New Ticket
+                </h2>
+
+                <p>Register an employee support request.</p>
+
+            </div>
+
+            <button type="button"
+                    class="icon-button"
+                    data-close="createTicketModal"
+                    aria-label="Close create ticket dialog">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <form id="createTicketForm">
+
+            <div class="modal-body">
+
+                <div class="form-group">
+
+                    <label for="ticketTitle">
+                        Ticket Title *
+                    </label>
+
+                    <input type="text"
+                           id="ticketTitle"
+                           name="title"
+                           maxlength="200"
+                           placeholder="Enter a brief issue summary"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="ticketDescription">
+                        Description *
+                    </label>
+
+                    <textarea id="ticketDescription"
+                              name="description"
+                              maxlength="5000"
+                              rows="5"
+                              placeholder="Describe the issue in detail"
+                              required></textarea>
+
+                </div>
+
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="ticketEmployee">
+                            Employee *
+                        </label>
+
+                        <select id="ticketEmployee"
+                                name="employeeId"
+                                required>
+
+                            <option value="">
+                                Select employee
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="ticketCategory">
+                            Category *
+                        </label>
+
+                        <select id="ticketCategory"
+                                name="categoryId"
+                                required>
+
+                            <option value="">
+                                Select category
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="ticketPriority">
+                        Priority *
+                    </label>
+
+                    <select id="ticketPriority"
+                            name="priority"
+                            required>
+
+                        <option value="">
+                            Select priority
+                        </option>
+
+                    </select>
+
+                    <small>
+                        The SLA deadline will be calculated
+                        automatically by the backend.
+                    </small>
+
+                </div>
+
+
+                <div class="form-error"
+                     id="createTicketError"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-close="createTicketModal">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="submitTicketButton">
+
+                    Create Ticket
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ==========================================
+         ASSIGN TECHNICIAN MODAL
+    =========================================== -->
+
+    <dialog class="modal modal-small"
+            id="assignTicketModal"
+            aria-labelledby="assignTicketTitle">
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2 id="assignTicketTitle">
+                    Assign Technician
+                </h2>
+
+                <p>Allocate a support ticket.</p>
+
+            </div>
+
+            <button type="button"
+                    class="icon-button"
+                    data-close="assignTicketModal"
+                    aria-label="Close assignment dialog">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <form id="assignTicketForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="assignTicketId">
+
+                <div class="form-group">
+
+                    <label for="assignTechnician">
+                        Technician *
+                    </label>
+
+                    <select id="assignTechnician"
+                            name="technicianId"
+                            required>
+
+                        <option value="">
+                            Select active technician
+                        </option>
+
+                    </select>
+
+                    <small>
+                        Only active technicians can be assigned.
+                    </small>
+
+                </div>
+
+                <div class="form-error"
+                     id="assignTicketError"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-close="assignTicketModal">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="submitAssignmentButton">
+
+                    Assign Technician
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ==========================================
+         UPDATE STATUS MODAL
+    =========================================== -->
+
+    <dialog class="modal modal-small"
+            id="updateStatusModal"
+            aria-labelledby="updateStatusTitle">
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2 id="updateStatusTitle">
+                    Update Ticket Status
+                </h2>
+
+                <p>Record ticket lifecycle progress.</p>
+
+            </div>
+
+            <button type="button"
+                    class="icon-button"
+                    data-close="updateStatusModal"
+                    aria-label="Close status dialog">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <form id="updateStatusForm">
+
+            <div class="modal-body">
+
+                <input type="hidden"
+                       id="statusTicketId">
+
+                <div class="form-group">
+
+                    <label for="newTicketStatus">
+                        New Status *
+                    </label>
+
+                    <select id="newTicketStatus"
+                            name="status"
+                            required>
+
+                        <option value="">
+                            Select next status
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="statusRemarks">
+                        Remarks
+                    </label>
+
+                    <textarea id="statusRemarks"
+                              name="remarks"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Describe the status change"></textarea>
+
+                </div>
+
+
+                <div class="form-error"
+                     id="updateStatusError"
+                     role="alert"
+                     hidden></div>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-close="updateStatusModal">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="btn btn-primary"
+                        id="submitStatusButton">
+
+                    Update Status
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ==========================================
+         TICKET DETAILS AND AUDIT HISTORY
+    =========================================== -->
+
+    <dialog class="details-drawer"
+            id="ticketDetailsPanel"
+            aria-labelledby="detailsTitle">
+
+        <div class="modal-header">
+
+            <div>
+
+                <span class="eyebrow">
+                    TICKET INFORMATION
+                </span>
+
+                <h2 id="detailsTitle">
+                    Ticket Details
+                </h2>
+
+                <p id="detailsTicketId">Ticket ID: --</p>
+
+            </div>
+
+            <button type="button"
+                    class="icon-button"
+                    data-close="ticketDetailsPanel"
+                    aria-label="Close ticket details">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <div class="drawer-body">
+
+            <div class="details-status-row">
+
+                <span class="badge badge-neutral"
+                      id="detailsStatus">
+
+                    Status
+
+                </span>
+
+                <span class="badge badge-neutral"
+                      id="detailsPriority">
+
+                    Priority
+
+                </span>
+
+                <span class="badge badge-neutral"
+                      id="detailsSlaStatus">
+
+                    SLA
+
+                </span>
+
+            </div>
+
+
+            <section class="details-section">
+
+                <h3>Description</h3>
+
+                <p id="detailsDescription">--</p>
+
+            </section>
+
+
+            <section class="details-section">
+
+                <h3>Ticket Information</h3>
+
+                <dl class="details-grid">
+
+                    <div>
+                        <dt>Employee</dt>
+                        <dd id="detailsEmployee">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Department</dt>
+                        <dd id="detailsDepartment">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Category</dt>
+                        <dd id="detailsCategory">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Technician</dt>
+                        <dd id="detailsTechnician">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Created At</dt>
+                        <dd id="detailsCreatedAt">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Updated At</dt>
+                        <dd id="detailsUpdatedAt">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>SLA Deadline</dt>
+                        <dd id="detailsSlaDeadline">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Resolved At</dt>
+                        <dd id="detailsResolvedAt">--</dd>
+                    </div>
+
+                    <div>
+                        <dt>Closed At</dt>
+                        <dd id="detailsClosedAt">--</dd>
+                    </div>
+
+                </dl>
+
+            </section>
+
+
+            <section class="details-section">
+
+                <h3>Audit History</h3>
+
+                <p class="muted">
+                    Chronological ticket lifecycle activity.
+                </p>
+
+                <ol class="timeline"
+                    id="ticketHistoryTimeline">
+
+                    <li class="empty-state">
+                        Ticket history will appear here.
+                    </li>
+
+                </ol>
+
+            </section>
+
+        </div>
+
+
+        <div class="modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    id="detailsAssignButton">
+
+                Assign Technician
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    id="detailsUpdateStatusButton">
+
+                Update Status
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ==========================================
+         NOTIFICATION CONTAINER
+    =========================================== -->
+
+    <div class="toast-container"
+         id="toastContainer"
+         aria-live="polite"></div>
+
+
+    <!-- ==========================================
+         GLOBAL LOADING OVERLAY
+    =========================================== -->
+
+    <div class="loading-overlay"
+         id="loadingOverlay"
+         role="status"
+         hidden>
+
+        <div class="spinner"></div>
+
+        <p>Loading ResolveIQ...</p>
+
+    </div>
+
+
+    <!--
+        Session 9: app.js
+        Session 10: Chart.js and charts.js
+
+        Scripts will be connected after
+        their implementation.
+    -->
+
+    <script src="/js/api.js?v=rolefix1" defer></script>
+
+    <script src="/js/vendor/chart.umd.min.js" defer></script>
+
+    <script src="/js/charts.js" defer></script>
+
+    <script src="/js/app.js?v=rolefix1" defer></script>
+</body>
+
+</html>
