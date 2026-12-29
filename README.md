@@ -1,15 +1,22 @@
 <h1 align="center">ResolveIQ</h1>
-<p align="center"><b>IT service desk · Role-based ticket workflows · SLA analytics</b></p>
-<p align="center"><a href="https://resolveiq-wyg5.onrender.com/login.html"><img src="https://img.shields.io/badge/Live_Demo-2563EB?style=flat-square&logoColor=white" alt="Live demo"/></a>
-Java 21 · Spring Boot · Spring Security · JDBC · MySQL</p>
+<p align="center"><b>IT service desk · Role-based ticket workflows · SLA analytics</b><br/>Submit and triage support requests, manage priority-based SLA deadlines and inspect an auditable ticket history.</p>
+<p align="center">
+  <a href="https://resolveiq-wyg5.onrender.com/login.html"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=render&logoColor=white" alt="Live demo"/></a>
+  <a href="https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/ci.yml"><img src="https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"/></a>
+  <a href="https://docs.oracle.com/en/java/javase/21/"><img src="https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21"/></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot"/></a>
+  <a href="https://spring.io/projects/spring-security"><img src="https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white" alt="Spring Security"/></a>
+  <a href="https://docs.oracle.com/javase/tutorial/jdbc/"><img src="https://img.shields.io/badge/JDBC-475569?style=flat-square&logoColor=white" alt="JDBC"/></a>
+  <a href="https://dev.mysql.com/doc/"><img src="https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL"/></a>
+</p>
 
-![ResolveIQ's live employee workspace and ticket KPIs](docs/screenshots/employee-dashboard.jpg)
+[![ResolveIQ's live employee workspace and ticket KPIs](docs/screenshots/employee-dashboard.jpg)](docs/screenshots/employee-dashboard.jpg)
 
 ## Overview
 
 ResolveIQ centralizes IT support requests into a structured, auditable workflow. Employees submit incidents, technicians work assigned tickets, and administrators manage assignment, service commitments and operational performance. Instead of tracking issues across email and spreadsheets, the application models ownership, state transitions and time-bound service agreements in a relational database.
 
-**[Open the live demo](https://resolveiq-wyg5.onrender.com/login.html)** · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing)
+**[Open the live demo](https://resolveiq-wyg5.onrender.com/login.html)** · [Screenshots](#live-screenshots) · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing)
 
 ### Recruiter walkthrough
 
