@@ -244,19 +244,13 @@ public class DashboardRepository {
 
         String sql = """
                 SELECT
-                    DATE_FORMAT(
-                        created_at,
-                        '%Y-%m'
-                    ) AS label,
+                    CONCAT(YEAR(created_at), '-', LPAD(MONTH(created_at), 2, '0')) AS label,
 
                     COUNT(*) AS value
 
                 FROM tickets
 
-                GROUP BY DATE_FORMAT(
-                    created_at,
-                    '%Y-%m'
-                )
+                GROUP BY CONCAT(YEAR(created_at), '-', LPAD(MONTH(created_at), 2, '0'))
 
                 ORDER BY label
                 """;

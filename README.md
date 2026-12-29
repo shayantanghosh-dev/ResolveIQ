@@ -206,3 +206,17 @@ No project-wide license has been selected; the bundled Chart.js license is retai
 
 ### User Management
 ![Users](docs/screenshots/user-management.png)
+## Hosted portfolio demonstration
+
+The Dockerfile packages the original Spring Boot application for a no-cost, single-instance
+Render deployment. It uses the separate `hosted-demo` profile, an isolated H2 database in MySQL
+compatibility mode loaded with the existing synthetic seed records. The original MySQL profile
+and scripts are unchanged. Admin access requires a unique `ADMIN_PASSWORD` configured in the
+hosting dashboard (12–72 UTF-8 bytes; use a strong randomly generated value). Sign in as
+`admin`. Demo-password accounts and self-registration are disabled. HTTPS session cookies are
+secure in the hosted profile. An unauthenticated `/healthz` endpoint exposes only readiness.
+
+**This is a disposable portfolio demonstration:** tickets and account changes are lost on
+restart/redeploy. Do not use it with real IT support or employee records. For durable production
+use, retain MySQL with a separately provisioned and secured database, use a migration process,
+verify access control, rate limiting and dependency advisories, and implement backup/recovery.

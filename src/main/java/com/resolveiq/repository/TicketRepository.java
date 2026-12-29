@@ -14,7 +14,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 
 import java.time.LocalDateTime;
 
@@ -389,7 +388,7 @@ public class TicketRepository {
             PreparedStatement ps =
                     connection.prepareStatement(
                             sql,
-                            Statement.RETURN_GENERATED_KEYS
+                            new String[]{"ticket_id"}
                     );
 
             ps.setString(1, ticket.getTitle());
