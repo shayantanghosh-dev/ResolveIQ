@@ -54,6 +54,15 @@ class ControllerIntegrationTest {
         assertEquals(302,response.statusCode());
     }
     private Map<String,String> csrf() throws Exception {var r=httpClient.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/api/csrf")).GET().build(),HttpResponse.BodyHandlers.ofString());return JsonPath.read(r.body(),"$");}
+    @Test void anonymousPageRedirectsAndApiRejects() throws Exception {
+        var anonymous=HttpClient.newHttpClient();
+        var page=anonymous.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/")).GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertEquals(302,page.statusCode());
+        assertTrue(page.headers().firstValue("location").orElse("").endsWith("/login.html"));
+        var api=anonymous.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/api/tickets")).GET().build(),HttpResponse.BodyHandlers.ofString());
+        assertEquals(401,api.statusCode());
+    }
+
     @AfterEach void removeAccount(){if(testUsername!=null){jdbcTemplate.update("UPDATE ticket_history SET changed_by_user_id=NULL WHERE changed_by_user_id IN (SELECT user_id FROM users WHERE username=?)",testUsername);jdbcTemplate.update("DELETE FROM users WHERE username=?",testUsername);}}
     private final HttpClient httpClient =
             HttpClient.newBuilder()
