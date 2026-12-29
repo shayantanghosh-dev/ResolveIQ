@@ -10,12 +10,35 @@ import java.util.*;
 @RestController
 @RequestMapping("/api")
 public class AccountController {
+ private static final java.util.concurrent.atomic.AtomicInteger GUESTS = new java.util.concurrent.atomic.AtomicInteger();
+ private final org.springframework.core.env.Environment environment;
+ private boolean publicDemo(){return environment.acceptsProfiles(org.springframework.core.env.Profiles.of("hosted-demo")) && Boolean.parseBoolean(System.getenv().getOrDefault("RESOLVEIQ_PUBLIC_DEMO","false"));}
  private final JdbcTemplate db; private final PasswordEncoder encoder;
- public AccountController(JdbcTemplate db,PasswordEncoder encoder){this.db=db;this.encoder=encoder;}
- @GetMapping("/registration") public Map<String,Boolean> registration(){return Map.of("enabled",Boolean.parseBoolean(System.getenv().getOrDefault("RESOLVEIQ_SIGNUP_ENABLED","false")));}
+ public AccountController(JdbcTemplate db,PasswordEncoder encoder,org.springframework.core.env.Environment environment){this.db=db;this.encoder=encoder;this.environment=environment;}
+ @GetMapping("/registration") public Map<String,Boolean> registration(){return Map.of("enabled",Boolean.parseBoolean(System.getenv().getOrDefault("RESOLVEIQ_SIGNUP_ENABLED","false")),"demoEnabled",publicDemo());}
  @GetMapping("/csrf") public Map<String,String> csrf(CsrfToken token){return Map.of("token",token.getToken(),"headerName",token.getHeaderName(),"parameterName",token.getParameterName());}
  @GetMapping("/me") public Account me(){return Account.current();}
  @GetMapping("/users") public List<Map<String,Object>> users(){return db.queryForList("SELECT user_id,username,role,employee_id,technician_id,is_active FROM users ORDER BY user_id");}
+ // A unique throwaway employee account, never a shared admin credential.
+ @PostMapping("/demo")
+ @org.springframework.transaction.annotation.Transactional
+ public Map<String,String> demo(){
+  if(!publicDemo()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Demo unavailable");
+  if(GUESTS.incrementAndGet()>40){GUESTS.decrementAndGet();throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Demo capacity reached");}
+  String id=UUID.randomUUID().toString().replace("-","");
+  String username="demo_"+id.substring(0,16), password=(UUID.randomUUID().toString()+UUID.randomUUID()).replace("-","");
+  String email=username+"@example.test";
+  try{
+   db.update("INSERT INTO employees(name,email,department) VALUES(?,?,?)","Demo employee",email,"Portfolio demo");
+   Integer employee=db.queryForObject("SELECT employee_id FROM employees WHERE email=?",Integer.class,email);
+   db.update("INSERT INTO users(username,password_hash,role,employee_id) VALUES(?,?,'EMPLOYEE',?)",username,encoder.encode(password),employee);
+   var now=java.time.LocalDateTime.now().withNano(0);
+   db.update("INSERT INTO tickets(title,description,employee_id,category_id,sla_policy_id,status,created_at,updated_at,sla_deadline) VALUES(?,?,?,?,?,'OPEN',?,?,?)","Unable to connect to Wi-Fi","Synthetic example: workplace network connection is intermittent.",employee,3,3,now,now,now.plusHours(24));
+   Long ticket=db.queryForObject("SELECT ticket_id FROM tickets WHERE employee_id=?",Long.class,employee);
+   db.update("INSERT INTO ticket_history(ticket_id,old_status,new_status,changed_at,remarks) VALUES(?,NULL,'OPEN',?,?)",ticket,now,"Synthetic sample ticket created");
+   return Map.of("username",username,"password",password);
+  }catch(RuntimeException e){GUESTS.decrementAndGet();throw e;}
+ }
  public record NewUser(String username,String password,String role,Integer employeeId,Integer technicianId){}
  private void bad(boolean ok){if(!ok)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid account data");}
  private void password(String p){bad(p!=null && p.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>=12 && p.getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72);}

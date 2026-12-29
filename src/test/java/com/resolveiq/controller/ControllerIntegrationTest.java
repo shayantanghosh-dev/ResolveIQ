@@ -63,6 +63,34 @@ class ControllerIntegrationTest {
         assertEquals(401,api.statusCode());
     }
 
+    @Test void guestWorkspaceIsIsolated() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue("true".equals(System.getenv("RESOLVEIQ_PUBLIC_DEMO")));
+        var guest=HttpClient.newBuilder().cookieHandler(new java.net.CookieManager(null,java.net.CookiePolicy.ACCEPT_ALL)).build();
+        String base="http://localhost:"+port;
+        var tok=guest.send(HttpRequest.newBuilder(URI.create(base+"/api/csrf")).GET().build(),HttpResponse.BodyHandlers.ofString());
+        Map<String,String> csrfData=JsonPath.read(tok.body(),"$");
+        var created=guest.send(HttpRequest.newBuilder(URI.create(base+"/api/demo")).header(csrfData.get("headerName"),csrfData.get("token")).POST(HttpRequest.BodyPublishers.noBody()).build(),HttpResponse.BodyHandlers.ofString());
+        assertEquals(200,created.statusCode());
+        Map<String,String> creds=JsonPath.read(created.body(),"$");
+        Integer employee=jdbcTemplate.queryForObject("SELECT employee_id FROM users WHERE username=?",Integer.class,creds.get("username"));
+        try {
+            String body="username="+creds.get("username")+"&password="+creds.get("password")+"&_csrf="+java.net.URLEncoder.encode(csrfData.get("token"),java.nio.charset.StandardCharsets.UTF_8);
+            var signedIn=guest.send(HttpRequest.newBuilder(URI.create(base+"/login")).header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());
+            assertEquals(302,signedIn.statusCode());
+            var tickets=guest.send(HttpRequest.newBuilder(URI.create(base+"/api/tickets")).GET().build(),HttpResponse.BodyHandlers.ofString());
+            assertEquals(200,tickets.statusCode());
+            List<Map<String,Object>> visible=JsonPath.read(tickets.body(),"$");
+            assertEquals(1,visible.size());
+            assertEquals("Unable to connect to Wi-Fi",visible.get(0).get("title"));
+            var dashboard=guest.send(HttpRequest.newBuilder(URI.create(base+"/api/dashboard")).GET().build(),HttpResponse.BodyHandlers.ofString());
+            assertEquals(403,dashboard.statusCode());
+        } finally {
+            jdbcTemplate.update("DELETE FROM ticket_history WHERE ticket_id IN (SELECT ticket_id FROM tickets WHERE employee_id=?)",employee);
+            jdbcTemplate.update("DELETE FROM tickets WHERE employee_id=?",employee);
+            jdbcTemplate.update("DELETE FROM users WHERE employee_id=?",employee);
+            jdbcTemplate.update("DELETE FROM employees WHERE employee_id=?",employee);
+        }
+    }
     @AfterEach void removeAccount(){if(testUsername!=null){jdbcTemplate.update("UPDATE ticket_history SET changed_by_user_id=NULL WHERE changed_by_user_id IN (SELECT user_id FROM users WHERE username=?)",testUsername);jdbcTemplate.update("DELETE FROM users WHERE username=?",testUsername);}}
     private final HttpClient httpClient =
             HttpClient.newBuilder()

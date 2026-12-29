@@ -30,6 +30,10 @@ public class TicketRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    public int countForEmployee(Integer employeeId) {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM tickets WHERE employee_id=?", Integer.class, employeeId);
+    }
+
     // ==========================================
     // 1. BASE TICKET ROW MAPPER
     // ==========================================

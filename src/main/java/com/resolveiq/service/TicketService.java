@@ -164,6 +164,9 @@ public class TicketService {
             @NotNull @Valid CreateTicketRequest request) {
 
         allow(actor()==null || actor().admin() || (actor().role().equals("EMPLOYEE") && java.util.Objects.equals(actor().employeeId(),request.employeeId())));
+        if (actor()!=null && actor().username().startsWith("demo_") && ticketRepository.countForEmployee(actor().employeeId()) >= 10) {
+            throw new BusinessRuleException("Demo workspaces support up to ten tickets");
+        }
         // Validate employee
 
         if (!employeeRepository.existsById(

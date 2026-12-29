@@ -220,3 +220,8 @@ secure in the hosted profile. An unauthenticated `/healthz` endpoint exposes onl
 restart/redeploy. Do not use it with real IT support or employee records. For durable production
 use, retain MySQL with a separately provisioned and secured database, use a migration process,
 verify access control, rate limiting and dependency advisories, and implement backup/recovery.
+
+
+## Recruiter-friendly hosted demo
+
+[Open ResolveIQ](https://resolveiq-wyg5.onrender.com/login.html). Select **Try employee workspace** to create a unique synthetic employee account, inspect its sample ticket and submit your own test requests. The demo never shares admin credentials, and employee API authorization restricts ticket access to the employee's own records. Guest workspaces are capped at 40 per instance and ten tickets each; no real workplace details should be entered. The private administrator signs in with the Render `ADMIN_PASSWORD` and can review operations and technician workflows. The free hosted H2 database is disposable. Production/local MySQL mode and its controlled registration policy are unchanged. Enable the public demo only against an isolated synthetic hosted database.
