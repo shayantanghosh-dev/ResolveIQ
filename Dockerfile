@@ -13,4 +13,4 @@ COPY --from=builder /app/target/resolveiq-0.0.1-SNAPSHOT.jar /app/resolveiq.jar
 USER appuser
 ENV SPRING_PROFILES_ACTIVE=hosted-demo RESOLVEIQ_DEMO_MODE=false RESOLVEIQ_SIGNUP_ENABLED=false RESOLVEIQ_PUBLIC_DEMO=true
 EXPOSE 8080
-CMD ["sh", "-c", "test -n "$ADMIN_PASSWORD" && exec java -XX:MaxRAMPercentage=55.0 -jar resolveiq.jar"]
+CMD test -n "$ADMIN_PASSWORD" && exec java -XX:MaxRAMPercentage=55.0 -jar resolveiq.jar
