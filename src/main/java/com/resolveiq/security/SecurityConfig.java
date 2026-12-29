@@ -25,10 +25,10 @@ public class SecurityConfig {
    .logout(l->l.logoutUrl("/logout").invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID").logoutSuccessUrl("/login.html?logout"))
    .headers(h->h.contentSecurityPolicy(c->c.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
    .exceptionHandling(e->e.authenticationEntryPoint((r,s,x)->{
-     if(api.matches(r)) s.sendError(401);
+     if(api.matches(r)) s.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
      else s.sendRedirect(r.getContextPath()+"/login.html");
    }));
-  http.addFilterBefore(new OncePerRequestFilter(){protected void doFilterInternal(HttpServletRequest r,HttpServletResponse s,FilterChain c)throws ServletException,IOException{Account a=Account.current();if(a!=null && db.queryForObject("SELECT COUNT(*) FROM users WHERE user_id=? AND is_active=TRUE AND (role<>'TECHNICIAN' OR EXISTS (SELECT 1 FROM technicians t WHERE t.technician_id=users.technician_id AND t.is_active=TRUE))",Integer.class,a.id())==0){if(r.getSession(false)!=null)r.getSession(false).invalidate();org.springframework.security.core.context.SecurityContextHolder.clearContext();s.sendError(401);return;}c.doFilter(r,s);}},UsernamePasswordAuthenticationFilter.class);
+  http.addFilterBefore(new OncePerRequestFilter(){protected void doFilterInternal(HttpServletRequest r,HttpServletResponse s,FilterChain c)throws ServletException,IOException{Account a=Account.current();if(a!=null && db.queryForObject("SELECT COUNT(*) FROM users WHERE user_id=? AND is_active=TRUE AND (role<>'TECHNICIAN' OR EXISTS (SELECT 1 FROM technicians t WHERE t.technician_id=users.technician_id AND t.is_active=TRUE))",Integer.class,a.id())==0){if(r.getSession(false)!=null)r.getSession(false).invalidate();org.springframework.security.core.context.SecurityContextHolder.clearContext();s.setStatus(HttpServletResponse.SC_UNAUTHORIZED);return;}c.doFilter(r,s);}},UsernamePasswordAuthenticationFilter.class);
   return http.build();
  }
 }
