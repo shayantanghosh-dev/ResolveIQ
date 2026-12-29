@@ -1,10 +1,32 @@
-# ResolveIQ
+<h1 align="center">ResolveIQ</h1>
+<p align="center"><b>IT service desk · Role-based ticket workflows · SLA analytics</b></p>
+<p align="center"><a href="https://resolveiq-wyg5.onrender.com/login.html"><img src="https://img.shields.io/badge/Live_Demo-2563EB?style=flat-square&logoColor=white" alt="Live demo"/></a>
+Java 21 · Spring Boot · Spring Security · JDBC · MySQL</p>
 
-**IT Service Desk & SLA Management System**
+![ResolveIQ's live employee workspace and ticket KPIs](docs/screenshots/employee-dashboard.jpg)
 
-ResolveIQ centralizes internal IT support requests, technician assignment, service-level agreement (SLA) tracking and operational analytics in a role-based web application. It replaces fragmented request tracking with an auditable ticket lifecycle.
+## Overview
 
-![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-green) ![MySQL](https://img.shields.io/badge/MySQL-8%2B-blue) ![Tests](https://img.shields.io/badge/recorded%20tests-51%20passed-brightgreen)
+ResolveIQ centralizes IT support requests into a structured, auditable workflow. Employees submit incidents, technicians work assigned tickets, and administrators manage assignment, service commitments and operational performance. Instead of tracking issues across email and spreadsheets, the application models ownership, state transitions and time-bound service agreements in a relational database.
+
+**[Open the live demo](https://resolveiq-wyg5.onrender.com/login.html)** · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing)
+
+### Recruiter walkthrough
+
+1. On the sign-in page choose **Try employee workspace**. It creates a disposable, isolated employee identity.
+2. Review your support-request overview and the seeded network incident. Create a synthetic ticket, select a priority and view its calculated SLA deadline.
+3. Open **My tickets**, filter by status, priority, category or SLA status, and open a ticket to inspect its state and history.
+4. Open **SLA Policies** to inspect the configured resolution targets. Administrator and technician workflows require authorized local or private accounts; the public visitor is an employee, never an admin.
+
+Free hosting can take a moment to wake and data resets on restart. Use only synthetic support requests.
+
+### Live screenshots
+
+| Ticket management | SLA policy configuration |
+|---|---|
+| [![My tickets and filters](docs/screenshots/ticket-management.jpg)](docs/screenshots/ticket-management.jpg) | [![Priority-based SLA targets](docs/screenshots/sla-policies.jpg)](docs/screenshots/sla-policies.jpg) |
+
+Captured from the live portfolio demo on 29 December 2026. The demo uses synthetic records.
 
 ## Features
 
@@ -54,6 +76,10 @@ stateDiagram-v2
     RESOLVED --> CLOSED: Employee owner or admin closes
     CLOSED --> [*]
 ```
+
+### SLA calculation
+
+The seeded system assigns 4 hours to Critical, 8 hours to High, 24 hours to Medium and 48 hours to Low priority. Deadline and status fields are evaluated against the stored policy; resolved tickets retain their outcome and history. Access and transitions are enforced on the server, not just hidden in the UI.
 
 ### Database relationships
 
@@ -120,14 +146,7 @@ Open <http://localhost:8080>. Sign in as `admin` with the chosen password. Boots
 
 ### 3. Optional local demo
 
-Before launching, set `$env:RESOLVEIQ_DEMO_MODE='true'` and optionally `$env:RESOLVEIQ_SIGNUP_ENABLED='true'`. Both default to false.
-
-| Role | Username | Local demo password |
-|---|---|---|
-| Employee | employee01 / employee02 | Employee@2026 |
-| Technician | technician01 / technician02 | Technician@2026 |
-
-Demo users are linked to seeded profiles 1 and 2 if available; existing accounts are not overwritten. Disable/deactivate these accounts before deployment; switching off demo mode does not delete them. Public signup creates employees only. Admin can also provision accounts through account management.
+The public hosted demo is the recommended recruiter experience. For a disposable private local database, the application also supports local demo accounts through `RESOLVEIQ_DEMO_MODE=true` and optional employee self-registration via `RESOLVEIQ_SIGNUP_ENABLED=true`. Both flags default to false. Never enable known seeded credentials on an internet-accessible deployment. Use the admin account management screen to provision unique credentials for local testing, and deactivate seeded demo users before deployment; disabling the flag does not remove existing accounts.
 
 ## API overview
 
@@ -174,7 +193,7 @@ Run `./mvnw clean verify` (Windows: `.\mvnw.cmd clean verify`). Tests use the co
 
 ## Security and deployment status
 
-This is a local portfolio application, not a production security certification. Before exposing it publicly, use HTTPS and secure cookies, disable demo accounts and public signup unless required, use least-privilege database credentials, add login throttling, and complete the live dependency and authorization checks described in [the security review](docs/security-review.md). Report security issues privately rather than posting credentials or sensitive data in issues.
+The isolated hosted demo is live; the full MySQL mode is designed for local/private use. This is not a production security certification. Before exposing a durable deployment publicly, use HTTPS and secure cookies, disable demo accounts and public signup unless required, use least-privilege database credentials, add login throttling, and complete the live dependency and authorization checks described in [the security review](docs/security-review.md). Report security issues privately rather than posting credentials or sensitive data in issues.
 
 ## Roadmap
 
@@ -184,28 +203,6 @@ This is a local portfolio application, not a production security certification. 
 
 No project-wide license has been selected; the bundled Chart.js license is retained.
 
-## Application Screenshots
-
-### Login
-![Login](docs/screenshots/login.png)
-
-### Employee Registration
-![Signup](docs/screenshots/signup.png)
-
-### Administrator Dashboard
-![Admin](docs/screenshots/admin-dashboard.png)
-
-### Technician Dashboard
-![Technician](docs/screenshots/technician-dashboard.png)
-
-### Employee Dashboard
-![Employee](docs/screenshots/employee-dashboard.png)
-
-### Ticket Management
-![Tickets](docs/screenshots/ticket-management.png)
-
-### User Management
-![Users](docs/screenshots/user-management.png)
 ## Hosted portfolio demonstration
 
 The Dockerfile packages the original Spring Boot application for a no-cost, single-instance
@@ -222,6 +219,10 @@ use, retain MySQL with a separately provisioned and secured database, use a migr
 verify access control, rate limiting and dependency advisories, and implement backup/recovery.
 
 
-## Recruiter-friendly hosted demo
+### Public demo boundaries
 
-[Open ResolveIQ](https://resolveiq-wyg5.onrender.com/login.html). Select **Try employee workspace** to create a unique synthetic employee account, inspect its sample ticket and submit your own test requests. The demo never shares admin credentials, and employee API authorization restricts ticket access to the employee's own records. Guest workspaces are capped at 40 per instance and ten tickets each; no real workplace details should be entered. The private administrator signs in with the Render `ADMIN_PASSWORD` and can review operations and technician workflows. The free hosted H2 database is disposable. Production/local MySQL mode and its controlled registration policy are unchanged. Enable the public demo only against an isolated synthetic hosted database.
+The **Try employee workspace** flow creates a unique synthetic employee account, permits sample ticket inspection and allows synthetic test requests. The demo never shares admin credentials, and employee API authorization restricts ticket access to the employee's own records. Guest workspaces are capped at 40 per instance and ten tickets each; no real workplace details should be entered. The private administrator signs in with the Render `ADMIN_PASSWORD` and can review operations and technician workflows. The free hosted H2 database is disposable. Production/local MySQL mode and its controlled registration policy are unchanged. Enable the public demo only against an isolated synthetic hosted database.
+
+---
+
+<p align="center"><sub>Built by <a href="https://github.com/shayantanghosh-dev">Shayantan Ghosh</a> · Java backend engineering and relational service workflows</sub></p>
