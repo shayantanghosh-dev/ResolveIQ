@@ -70,3 +70,8 @@ backups/
 # Local security scan output
 osv-report.json
 dependency-tree.txt
+
+# Superseded local development notes (preserved in Git history)
+/SESSION11-REPORT.md
+/ROLE-FIX.md
+/FINAL-REVIEW.md
