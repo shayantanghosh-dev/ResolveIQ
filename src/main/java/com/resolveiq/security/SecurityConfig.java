@@ -21,8 +21,8 @@ public class SecurityConfig {
  @Bean SecurityFilterChain security(HttpSecurity http,JdbcTemplate db) throws Exception {
   RequestMatcher api=r->r.getRequestURI().startsWith(r.getContextPath()+"/api/");
   http.authorizeHttpRequests(a->a.requestMatchers("/healthz","/login.html","/signup.html","/login","/api/signup","/api/demo","/api/registration","/css/**","/js/login.js","/api/csrf","/favicon.ico").permitAll().requestMatchers("/api/dashboard/**","/api/users/**","/api/technicians/**").hasRole("ADMIN").anyRequest().authenticated())
-   .formLogin(f->f.loginPage("/login.html").loginProcessingUrl("/login").defaultSuccessUrl("/",true).failureUrl("/login.html?error"))
-   .logout(l->l.logoutUrl("/logout").invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID").logoutSuccessUrl("/login.html?logout"))
+   .formLogin(f->f.loginPage("/login.html").loginProcessingUrl("/login").successHandler((r,s,a)->{s.setStatus(302);s.setHeader("Location","/");}).failureHandler((r,s,e)->{s.setStatus(302);s.setHeader("Location","/login.html?error");}))
+   .logout(l->l.logoutUrl("/logout").invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID").logoutSuccessHandler((r,s,a)->{s.setStatus(302);s.setHeader("Location","/login.html?logout");}))
    .headers(h->h.contentSecurityPolicy(c->c.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
    .exceptionHandling(e->e.authenticationEntryPoint((r,s,x)->{
      if(api.matches(r)) s.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
