@@ -18,6 +18,11 @@ import java.util.function.LongSupplier;
 public final class RequestGuardFilter extends OncePerRequestFilter {
     private static final Logger LOG = LoggerFactory.getLogger(RequestGuardFilter.class);
     private final Limiter limiter = new Limiter(() -> System.nanoTime() / 1_000_000L);
+    private final int loginLimit;
+    RequestGuardFilter(int loginLimit) {
+        if (loginLimit < 1) throw new IllegalArgumentException("Login limit must be positive");
+        this.loginLimit = loginLimit;
+    }
 
     static final class Limiter {
         private record Window(long start, int count) {}
@@ -53,7 +58,7 @@ public final class RequestGuardFilter extends OncePerRequestFilter {
         try {
             if ("POST".equals(request.getMethod()) &&
                     ("login".equals(category) || "provisioning".equals(category))) {
-                int maximum = "login".equals(category) ? 20 : 8;
+                int maximum = "login".equals(category) ? loginLimit : 8;
                 if (!limiter.allow(category + ":" + request.getRemoteAddr(), maximum)) {
                     response.setHeader("Retry-After", "60");
                     response.setHeader("Cache-Control", "no-store");

@@ -30,7 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(
         webEnvironment =
-                SpringBootTest.WebEnvironment.RANDOM_PORT
+                SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "resolveiq.guard.login-per-minute=120" // all integration clients share localhost
 )
 class ControllerIntegrationTest {
 
