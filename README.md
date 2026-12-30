@@ -243,3 +243,13 @@ The **Try employee workspace** flow creates a unique synthetic employee account,
 ---
 
 <p align="center"><sub>Built by <a href="https://github.com/shayantanghosh-dev">Shayantan Ghosh</a> · Java backend engineering and relational service workflows</sub></p>
+
+
+## Release verification
+
+[Browser verification](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/browser-verification.yml) | [Database verification](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/database-verification.yml) | [Release readiness and limitations](docs/RELEASE_READINESS.md)
+
+Chromium verifies sign-in, employee overview and ticket audit history at 320, 390, 768 and 1440 CSS pixels. Checks cover document overflow, keyboard focus, WCAG A/AA rules (including contrast, list semantics and scrollable-region focus), and a 20-second local interaction budget. The isolated browser context permits the axe injection while asserting the application's CSP; the deployed CSP is unchanged. MySQL 8.4 CI exercises a fresh migration, repeated migration and preservation of a synthetic row. MySQL DDL is not transactional; use the migration ledger, database backup and forward repair if a DDL migration is interrupted.
+
+
+The MySQL CI workflow also rehearses restoring a synthetic database into a separate schema and checks its migration ledger, fixture and ticket view.
