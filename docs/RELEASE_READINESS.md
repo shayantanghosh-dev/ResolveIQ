@@ -13,7 +13,7 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 | Automated testing | Java 21 H2 tests and package run in CI; new limiter regression tests, local Maven unavailable in audit environment. |
 | Secret management | ADMIN_PASSWORD is injected through hosting; never use a seeded password in public deployment. |
 | Dependency scanning | Weekly OSV dependency scan and Dependabot configuration; verify initial scan and remediate compatible upgrades. |
-| Database migrations | SQL schema, seed, views and one-time upgrade script. Versioned migration runner and forward/backward migration rehearsal outstanding. |
+| Database migrations | Ordered, checksum-verified MySQL migrations with a database-scoped lock. Fresh install and safe replay with a preserved fixture verified in MySQL 8.4; live demo uses H2 and is not a durable production database. |
 | Deployment pipeline | GitHub Actions Java 21 CI, Vercel frontend and Render Spring backend. |
 | Application monitoring | GET /healthz readiness and provider logs; no externally configured uptime alert or SLO verified. |
 | Request logging | New correlation ID, method, category, status and timing logs; no query strings or credentials. |
@@ -32,3 +32,13 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 3. Deploy the reviewed revision; smoke test anonymous access, sign-in, ownership boundaries, invalid inputs and mobile navigation with synthetic data only. Never stress-test a free public deployment.
 4. Check provider logs, error frequency and response latency. On regression, restore the previous compatible deployment, verify health and test the critical journey again. Data/schema rollback must be separately planned and validated.
 5. Track outstanding controls as release blockers for real production use; do not claim independent review, zero vulnerabilities, availability SLOs or tested disaster recovery without evidence.
+
+
+## Browser and migration regression checks
+
+Chromium verifies sign-in, employee overview and ticket audit history at 320, 390, 768 and 1440 CSS pixels. Checks cover document overflow, keyboard focus, WCAG A/AA rules (including contrast, list semantics and scrollable-region focus), and a 20-second local interaction budget. The isolated browser context permits the axe injection while asserting the application's CSP; the deployed CSP is unchanged. MySQL 8.4 CI exercises a fresh migration, repeated migration and preservation of a synthetic row. MySQL DDL is not transactional; use the migration ledger, database backup and forward repair if a DDL migration is interrupted.
+
+- [Browser verification](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/browser-verification.yml)
+- [Database verification](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/database-verification.yml)
+
+These are regression checks, not a full accessibility certification, a production capacity test, or a guarantee of recovery of live data.

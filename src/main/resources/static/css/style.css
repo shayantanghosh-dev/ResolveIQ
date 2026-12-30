@@ -2232,3 +2232,6 @@ body{letter-spacing:-.012em}.sidebar{background:linear-gradient(170deg,#14233f,#
 
 /* Keep the off-screen mobile drawer out of keyboard navigation. */
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}.sidebar :focus-visible{outline-color:#bfdbfe}.main-content,.page-container,.panel,.auth-main,.auth-card{min-width:0}.auth-card{overflow-wrap:anywhere}@media(max-width:768px){.sidebar:not(.open){visibility:hidden}.sidebar.open{visibility:visible}.menu-toggle,.nav-item{min-height:44px}.table-wrapper{max-width:100%;overflow-x:auto}}@media(max-width:480px){.auth-body{grid-template-columns:minmax(0,1fr)}.auth-main{padding:16px}.auth-card{padding:20px}.topbar-actions{gap:6px}.topbar-actions .btn{min-width:0;min-height:44px;white-space:normal}.page-heading{overflow-wrap:anywhere}.page-container{padding:12px}}
+
+.main-footer { color: #475569; }
+.drawer-body:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; }
