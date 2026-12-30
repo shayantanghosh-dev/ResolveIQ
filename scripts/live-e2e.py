@@ -61,7 +61,8 @@ def main(run):
         crash=[]
         page.on("pageerror",lambda error:crash.append(str(error)[:180]))
         try: run(page)
-        except Exception as e: record("journey","FAIL",error=str(e).split("Call log:")[0][:320])
+        except Exception as e:
+            record("journey","FAIL",error=str(e).split("Call log:")[0][:320],url=page.url.split("?")[0],message=page.locator("#message,#workspaceBoot").all_text_contents()[:2])
         if crash: record("Uncaught browser exceptions","FAIL",count=len(crash),messages=crash[:5])
         else: record("Uncaught browser exceptions","PASS")
         context.close()
@@ -88,7 +89,9 @@ def run(page):
         record("Create disposable employee","PASS")
         expect(page.locator("[name=username]")).not_to_have_value("")
         page.locator("#passwordInput").fill(password)
-        page.locator("#login").click()
+        expect(page.locator("#login")).to_be_enabled(timeout=120000)
+        page.locator("#passwordInput").press("Enter",timeout=120000)
+        record("Submit registered credentials","PASS")
     else:
         go(page,"/login.html")
         expect(page.locator("#login")).to_be_enabled(timeout=120000)
