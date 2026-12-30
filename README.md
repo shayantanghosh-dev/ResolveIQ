@@ -129,14 +129,17 @@ cd ResolveIQ
 
 ### 1. Database setup
 
-For a **fresh, empty database only**, execute these scripts in MySQL Workbench in order:
+For a **fresh, disposable local database**, create an empty `resolveiq` MySQL database and a dedicated migration user. Run the versioned migration runner in Bash (Git Bash or WSL on Windows):
 
-1. `database/schema.sql`
-2. `database/seed.sql`
-3. `database/views.sql`
-4. `database/upgrade-users.sql`
+```bash
+export MYSQL_DATABASE=resolveiq
+export MYSQL_USER=your_migration_user
+export MYSQL_HOST=127.0.0.1
+# Use a protected MySQL client configuration or session environment for the password.
+bash database/migrate.sh
+```
 
-The upgrade script adds the users table and audit actor column; run it only once. Do not rerun these scripts on an existing initialized database. `analytics.sql` and `verify-demo.sql` are inspection scripts. Back up existing data before migrations.
+The migration ledger records ordered, checksum-verified migrations for tables, account/audit history and views. Optional `database/seed.sql` is for the fresh local `resolveiq` instance only; the runner never applies it. Older schema, views and upgrade scripts are retained as historical reference, not an alternative migration process. For an existing database, back up and review its schema before applying any migration. MySQL DDL auto-commits. `analytics.sql` and `verify-demo.sql` are inspection scripts.
 
 ### 2. Configure and run (Windows PowerShell)
 
@@ -232,7 +235,7 @@ secure in the hosted profile. An unauthenticated `/healthz` endpoint exposes rea
 
 **This is a disposable portfolio demonstration:** tickets and account changes are lost on
 restart/redeploy. Do not use it with real IT support or employee records. For durable production
-use, retain MySQL with a separately provisioned and secured database, use a migration process,
+use, retain MySQL with a separately provisioned and secured database, use the versioned migration process with a reviewed rollout,
 verify access control, rate limiting and dependency advisories, and implement backup/recovery.
 
 
