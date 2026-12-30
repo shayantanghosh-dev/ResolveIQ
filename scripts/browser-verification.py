@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from statistics import median
 from time import perf_counter
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 PROJECT = "ResolveIQ"
 BASE = os.environ["QA_BASE"].rstrip("/")
@@ -69,11 +69,21 @@ def run(page, width):
     elif PROJECT == "ResolveIQ":
         page.get_by_role("button", name="Try employee workspace", exact=False).click()
         page.get_by_role("heading", name="My support requests").wait_for()
+        expect(page.locator("#loadingOverlay")).to_be_hidden(timeout=20000)
+        if width <= 768:
+            toggle=page.locator("#menuToggle")
+            toggle.click()
+            expect(toggle).to_have_attribute("aria-expanded","true")
+            page.keyboard.press("Escape")
+            expect(toggle).to_have_attribute("aria-expanded","false")
+            expect(toggle).to_be_focused()
         audit(page, "overview", width, perf_counter() - start)
         start = perf_counter()
         page.get_by_role("button", name="Unable to connect to Wi-Fi").click()
         page.get_by_role("heading", name="Audit History").wait_for()
         audit(page, "ticket details", width, perf_counter() - start)
+        page.keyboard.press("Escape")
+        expect(page.locator("#ticketDetailsPanel")).to_be_hidden()
     elif PROJECT == "XShare-Dashboard":
         page.get_by_role("button", name="Explore sample workspace").click()
         page.get_by_role("heading", name="Overview", exact=True).wait_for()
@@ -101,11 +111,15 @@ def main():
         for width in WIDTHS:
             page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce", bypass_csp=True)
             page.set_default_timeout(20000)
+            crashes=[]
+            page.on("pageerror",lambda error:crashes.append(str(error)[:180]))
             try:
                 run(page, width)
             except Exception as exc:
                 FAILURES.append(f"{width}px: {str(exc)[:800]}")
             finally:
+                if crashes:
+                    FAILURES.append(f"{width}px: uncaught JS exceptions: {crashes}")
                 page.close()
         browser.close()
     summary = {"project": PROJECT, "screens": REPORT, "medianReadyMs": median([r["readyMs"] for r in REPORT]) if REPORT else None, "failures": FAILURES}
