@@ -246,7 +246,7 @@ The **Try employee workspace** flow creates a unique synthetic employee account,
 
 ### Live end-to-end verification
 
-The [live E2E workflow](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/live-e2e.yml) checks employee registration/sign-in, ticket creation, audit history, account settings, logout and layouts at 1440, 768, 390 and 320 px. [Previous live registration](https://github.com/shayantanghosh-dev/ResolveIQ/actions/runs/52750373151) confirmed the account paths and initial layouts; its ticket lookup used the wrong table selector. Registration is opt-in on manual runs; privileged workflows remain isolated in CI.
+The [live E2E workflow](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/live-e2e.yml) checks employee registration/sign-in, ticket creation, audit history, account settings, logout and layouts at 1440, 768, 390 and 320 px. [Previous live registration](https://github.com/shayantanghosh-dev/ResolveIQ/actions/runs/52750373151) confirmed the account paths and initial layouts; its ticket lookup used the wrong table selector. [The corrected live run](https://github.com/shayantanghosh-dev/ResolveIQ/actions/runs/52795005986) confirmed the employee ticket, audit history, settings and session journeys, while exposing an Escape-key JavaScript exception. The keyboard handler is now scoped to the workspace and has explicit mobile focus-restoration and dialog-close regression tests. Registration is opt-in on manual runs; privileged workflows remain isolated in CI.
 
 ---
 

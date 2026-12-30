@@ -44,6 +44,13 @@ function submit(formId,buttonId,errorId,modalId,action) { $(formId).addEventList
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 $('menuToggle').addEventListener('click',()=>{const open=$('sidebar').classList.toggle('open'); $('menuToggle').setAttribute('aria-expanded',String(open));});
+// Keep keyboard dismissal in the workspace scope; restore focus to the toggle.
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!$('sidebar').classList.contains('open')||document.querySelector('dialog[open]'))return;
+  $('sidebar').classList.remove('open');
+  $('menuToggle').setAttribute('aria-expanded','false');
+  $('menuToggle').focus();
+});
 $('viewAllTickets').addEventListener('click',()=>navigate('tickets'));
 $('refreshButton').addEventListener('click',()=>run(refresh));
 $('createTicketButton').addEventListener('click',()=>{$('createTicketForm').reset();if(!admin)$('ticketEmployee').value=String(me.employeeId);error('createTicketError');$('createTicketModal').showModal();});
@@ -72,5 +79,3 @@ document.body.classList.remove('workspace-booting');$('workspaceBoot').hidden=tr
 $('loadingOverlay').hidden=false; run(refresh).finally(()=>$('loadingOverlay').hidden=true);
 })().catch(e=>{ console.error(e); const boot=document.getElementById("workspaceBoot");if(boot){boot.replaceChildren();const title=document.createElement("strong");title.textContent="Could not connect to ResolveIQ";const message=document.createElement("p");message.textContent=e.message;const retry=document.createElement("a");retry.href="/login.html";retry.textContent="Return to sign in";boot.append(title,message,retry);} const overlay=document.getElementById("loadingOverlay"); if(overlay)overlay.hidden=true; const node=document.createElement("p"); node.setAttribute("role","alert"); node.textContent="Workspace initialization failed: "+e.message; document.querySelector(".page-container")?.prepend(node); });
 
-// Keyboard dismissal for the mobile navigation drawer.
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sidebar').classList.contains('open')){$('sidebar').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').focus();}});

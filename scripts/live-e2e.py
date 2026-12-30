@@ -100,6 +100,15 @@ def run(page):
     expect(page.locator("#loadingOverlay")).to_be_hidden(timeout=120000)
     record("Employee sign in","PASS")
     layout(page,"Employee overview")
+    page.set_viewport_size({"width":390,"height":900})
+    toggle=page.locator("#menuToggle")
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded","true")
+    page.keyboard.press("Escape")
+    expect(toggle).to_have_attribute("aria-expanded","false")
+    expect(toggle).to_be_focused()
+    record("Keyboard dismisses mobile navigation and restores focus","PASS")
+    page.set_viewport_size({"width":1440,"height":900})
     for ident,name in [("tickets","My tickets"),("sla","SLA Policies")]:
         loc=page.locator(f'[data-page="{ident}"]')
         if loc.is_visible():
@@ -129,6 +138,7 @@ def run(page):
     heading(page,"Audit History")
     layout(page,"Ticket details")
     page.keyboard.press("Escape")
+    expect(page.locator("#ticketDetailsPanel")).to_be_hidden()
     button(page,"Account settings").click()
     heading(page,"Account settings")
     layout(page,"Account settings")
