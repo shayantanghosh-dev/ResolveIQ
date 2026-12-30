@@ -34,3 +34,13 @@ jobs:
           test "$(mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" "$MYSQL_DATABASE" -Nse "SELECT COUNT(*) FROM employees WHERE email='fixture@example.invalid'")" = 1
           test "$(mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" "$MYSQL_DATABASE" -Nse "SELECT COUNT(*) FROM schema_migrations")" = 3
           test "$(mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" "$MYSQL_DATABASE" -Nse "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='ticket_history' AND column_name='changed_by_user_id'")" = 1
+      - name: Restore synthetic MySQL database and verify migration ledger
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          docker exec -e MYSQL_PWD=fixture-password "$MYSQL_CONTAINER" mysqldump -uroot --single-transaction --no-tablespaces resolveiq_ci > /tmp/resolveiq-ci.sql
+          docker exec -e MYSQL_PWD=fixture-password "$MYSQL_CONTAINER" mysql -uroot -e "CREATE DATABASE resolveiq_ci_restore; GRANT SELECT ON resolveiq_ci_restore.* TO 'fixture'@'%';"
+          docker exec -i -e MYSQL_PWD=fixture-password "$MYSQL_CONTAINER" mysql -uroot resolveiq_ci_restore < /tmp/resolveiq-ci.sql
+          test "$(docker exec -e MYSQL_PWD=fixture-password "$MYSQL_CONTAINER" mysql -uroot resolveiq_ci_restore -Nse "SELECT COUNT(*) FROM employees WHERE email='fixture@example.invalid'")" = 1
+          test "$(docker exec -e MYSQL_PWD=fixture-password "$MYSQL_CONTAINER" mysql -uroot resolveiq_ci_restore -Nse "SELECT COUNT(*) FROM schema_migrations")" = 3
+          docker exec -e MYSQL_PWD=fixture-password "$MYSQL_CONTAINER" mysql -uroot resolveiq_ci_restore -Nse "SELECT COUNT(*) FROM vw_ticket_details"

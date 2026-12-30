@@ -17,10 +17,10 @@ Audit scope: 30 December 2026. This is an engineering portfolio release with syn
 | Deployment pipeline | GitHub Actions Java 21 CI, Vercel frontend and Render Spring backend. |
 | Application monitoring | GET /healthz readiness and provider logs; no externally configured uptime alert or SLO verified. |
 | Request logging | New correlation ID, method, category, status and timing logs; no query strings or credentials. |
-| Performance testing | H2 hosted smoke and bounded guest quotas; sustained load and MySQL query profiling not run. |
-| Accessibility | Labeled account form, visible password control and semantic tables; full screen-reader/contrast audit outstanding. |
-| Mobile responsiveness | Responsive portal and login; verify narrow viewport and keyboard interaction before release. |
-| Backup and recovery | Hosted H2 is in-memory and disposable. For private MySQL, back up schema and data and verify restore to a fresh database. |
+| Performance testing | H2 hosted smoke and bounded guest quotas; Chromium reports local readiness with a 20-second regression threshold, not sustained load or MySQL query profiling. |
+| Accessibility | Labeled controls, semantic tables and corrected audit-history list; automated axe contrast and keyboard-focus checks on tested screens. Manual screen-reader audit outstanding. |
+| Mobile responsiveness | Chromium at 320, 390, 768 and 1440 CSS pixels verifies login, employee overview and ticket details, including overflow. |
+| Backup and recovery | Hosted H2 is in-memory and disposable. CI rehearses MySQL dump/restore to a separate disposable database, verifying fixture, ledger and ticket view. Private MySQL still requires real backup and restoration planning. |
 | Rollback strategy | Record previous Vercel/Render revision; roll back both sides together if incompatible; never roll back SQL blindly. |
 | Code review | PR checklist and reviewable changes; independent human review remains outstanding. |
 | Security testing | Existing ownership, CRUD and transition tests; new limiter unit tests. CSRF and role boundary regression in CI, no adversarial pentest. |
