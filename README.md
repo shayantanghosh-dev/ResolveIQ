@@ -1,7 +1,7 @@
 <h1 align="center">ResolveIQ</h1>
 <p align="center"><b>IT service desk · Role-based ticket workflows · SLA analytics</b><br/>Submit and triage support requests, manage priority-based SLA deadlines and inspect an auditable ticket history.</p>
 <p align="center">
-  <a href="https://resolveiq-wyg5.onrender.com/login.html"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=render&logoColor=white" alt="Live demo"/></a>
+  <a href="https://resolveiq-sand.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=vercel&logoColor=white" alt="Live demo"/></a>
   <a href="https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/ci.yml"><img src="https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"/></a>
   <a href="https://docs.oracle.com/en/java/javase/21/"><img src="https://img.shields.io/badge/Java_21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21"/></a>
   <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot"/></a>
@@ -16,16 +16,16 @@
 
 ResolveIQ centralizes IT support requests into a structured, auditable workflow. Employees submit incidents, technicians work assigned tickets, and administrators manage assignment, service commitments and operational performance. Instead of tracking issues across email and spreadsheets, the application models ownership, state transitions and time-bound service agreements in a relational database.
 
-**[Open the live demo](https://resolveiq-wyg5.onrender.com/login.html)** · [Screenshots](#live-screenshots) · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing)
+**[Open the live demo](https://resolveiq-sand.vercel.app/)** · [Screenshots](#live-screenshots) · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing)
 
 ### Recruiter walkthrough
 
-1. On the sign-in page choose **Try employee workspace**. It creates a disposable, isolated employee identity.
+1. Choose **Create account** to register a disposable employee identity (the sign-in username starts with `demo_`), or **Try employee workspace** for immediate credential-free access with a sample ticket.
 2. Review your support-request overview and the seeded network incident. Create a synthetic ticket, select a priority and view its calculated SLA deadline.
 3. Open **My tickets**, filter by status, priority, category or SLA status, and open a ticket to inspect its state and history.
 4. Open **SLA Policies** to inspect the configured resolution targets. Administrator and technician workflows require authorized local or private accounts; the public visitor is an employee, never an admin.
 
-Free hosting can take a moment to wake and data resets on restart. Use only synthetic support requests.
+The Vercel frontend loads separately from the Render Java API. Authentication and tickets still require the free backend to wake; accounts and data reset on sleep/redeploy. Use only synthetic support requests.
 
 ### Live screenshots
 
@@ -213,11 +213,11 @@ No project-wide license has been selected; the bundled Chart.js license is retai
 ## Hosted portfolio demonstration
 
 The Dockerfile packages the original Spring Boot application for a no-cost, single-instance
-Render deployment. It uses the separate `hosted-demo` profile, an isolated H2 database in MySQL
+Render deployment. Vercel serves the static interface from `src/main/resources/static/` with same-origin API, login and logout rewrites configured in [vercel.json](src/main/resources/static/vercel.json). The [Render entry point](https://resolveiq-wyg5.onrender.com/login.html) remains a fallback. The backend uses the separate `hosted-demo` profile, an isolated H2 database in MySQL
 compatibility mode loaded with the existing synthetic seed records. The original MySQL profile
 and scripts are unchanged. Admin access requires a unique `ADMIN_PASSWORD` configured in the
 hosting dashboard (12–72 UTF-8 bytes; use a strong randomly generated value). Sign in as
-`admin`. Demo-password accounts and self-registration are disabled. HTTPS session cookies are
+`admin`. Shared demo-password accounts and unrestricted registration are disabled. Public demo mode allows bounded synthetic employee registration only, with no real personal information. HTTPS session cookies are
 secure in the hosted profile. An unauthenticated `/healthz` endpoint exposes only readiness.
 
 **This is a disposable portfolio demonstration:** tickets and account changes are lost on
