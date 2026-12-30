@@ -12,10 +12,12 @@ import java.util.*;
 public class AccountController {
  private static final java.util.concurrent.atomic.AtomicInteger GUESTS = new java.util.concurrent.atomic.AtomicInteger();
  private final org.springframework.core.env.Environment environment;
- private boolean publicDemo(){return environment.acceptsProfiles(org.springframework.core.env.Profiles.of("hosted-demo")) && Boolean.parseBoolean(System.getenv().getOrDefault("RESOLVEIQ_PUBLIC_DEMO","false"));}
+ private boolean publicDemo(){return environment.acceptsProfiles(org.springframework.core.env.Profiles.of("hosted-demo")) && environment.getProperty("RESOLVEIQ_PUBLIC_DEMO",Boolean.class,false);}
  private final JdbcTemplate db; private final PasswordEncoder encoder;
  public AccountController(JdbcTemplate db,PasswordEncoder encoder,org.springframework.core.env.Environment environment){this.db=db;this.encoder=encoder;this.environment=environment;}
- @GetMapping("/registration") public Map<String,Boolean> registration(){return Map.of("enabled",Boolean.parseBoolean(System.getenv().getOrDefault("RESOLVEIQ_SIGNUP_ENABLED","false")),"demoEnabled",publicDemo());}
+ private boolean signupEnabled(){return publicDemo() || (!environment.acceptsProfiles(org.springframework.core.env.Profiles.of("hosted-demo")) && environment.getProperty("RESOLVEIQ_SIGNUP_ENABLED",Boolean.class,false));}
+ @GetMapping("/registration") public Map<String,Boolean> registration(){return Map.of("enabled",signupEnabled(),"demoEnabled",publicDemo());}
+ private void reserveDemo(){if(GUESTS.incrementAndGet()>40){GUESTS.decrementAndGet();throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Demo capacity reached");}}
  @GetMapping("/csrf") public Map<String,String> csrf(CsrfToken token){return Map.of("token",token.getToken(),"headerName",token.getHeaderName(),"parameterName",token.getParameterName());}
  @GetMapping("/me") public Account me(){return Account.current();}
  @GetMapping("/users") public List<Map<String,Object>> users(){return db.queryForList("SELECT user_id,username,role,employee_id,technician_id,is_active FROM users ORDER BY user_id");}
@@ -24,7 +26,7 @@ public class AccountController {
  @org.springframework.transaction.annotation.Transactional
  public Map<String,String> demo(){
   if(!publicDemo()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Demo unavailable");
-  if(GUESTS.incrementAndGet()>40){GUESTS.decrementAndGet();throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Demo capacity reached");}
+  reserveDemo();
   String id=UUID.randomUUID().toString().replace("-","");
   String username="demo_"+id.substring(0,16), password=(UUID.randomUUID().toString()+UUID.randomUUID()).replace("-","");
   String email=username+"@example.test";
@@ -46,14 +48,29 @@ public class AccountController {
  public record Signup(String username,String password,String name,String email,String department){}
  @PostMapping("/signup")
  @org.springframework.transaction.annotation.Transactional
- public void signup(@RequestBody Signup u){
-  if(!Boolean.parseBoolean(System.getenv().getOrDefault("RESOLVEIQ_SIGNUP_ENABLED","false"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Registration disabled");
-  bad(u.username()!=null && u.username().matches("[A-Za-z0-9._-]{3,100}")); password(u.password());
+ public Map<String,String> signup(@RequestBody Signup u){
+  if(!signupEnabled()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Registration disabled");
+  if(publicDemo()){
+   // Public registration is restricted to isolated synthetic employee identities.
+   bad(u.username()!=null && u.username().matches("[a-z0-9_-]{3,24}") && !u.username().startsWith("demo_"));
+   password(u.password());
+   String username="demo_"+u.username(), email=username+"@example.test";
+   reserveDemo();
+   try{
+    db.update("INSERT INTO employees(name,email,department) VALUES(?,?,?)","Demo employee",email,"Portfolio demo");
+    Integer id=db.queryForObject("SELECT employee_id FROM employees WHERE email=?",Integer.class,email);
+    db.update("INSERT INTO users(username,password_hash,role,employee_id) VALUES(?,?,'EMPLOYEE',?)",username,encoder.encode(u.password()),id);
+    return Map.of("username",username);
+   }catch(org.springframework.dao.DataIntegrityViolationException e){GUESTS.decrementAndGet();throw new ResponseStatusException(HttpStatus.CONFLICT,"Username unavailable");}
+    catch(RuntimeException e){GUESTS.decrementAndGet();throw e;}
+  }
+  bad(u.username()!=null && u.username().matches("[A-Za-z0-9._-]{3,100}") && !u.username().startsWith("demo_")); password(u.password());
   bad(u.name()!=null && !u.name().isBlank() && u.name().length()<=100 && u.department()!=null && !u.department().isBlank() && u.department().length()<=100 && u.email()!=null && u.email().length()<=150 && u.email().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"));
   try { db.update("INSERT INTO employees(name,email,department) VALUES(?,?,?)",u.name().trim(),u.email().trim(),u.department().trim());
    Integer id=db.queryForObject("SELECT employee_id FROM employees WHERE email=?",Integer.class,u.email().trim());
    db.update("INSERT INTO users(username,password_hash,role,employee_id) VALUES(?,?,'EMPLOYEE',?)",u.username(),encoder.encode(u.password()),id);
   } catch(org.springframework.dao.DataIntegrityViolationException e){throw new ResponseStatusException(HttpStatus.CONFLICT,"Username or email unavailable");}
+  return Map.of("username",u.username());
  }
  public record Activation(boolean active){}
  @PatchMapping("/users/{id}") public void active(@PathVariable Long id,@RequestBody Activation a){bad(db.update("UPDATE users SET is_active=? WHERE user_id=? AND role<>'ADMIN'",a.active(),id)==1);}

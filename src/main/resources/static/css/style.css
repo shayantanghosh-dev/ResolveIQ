@@ -2225,3 +2225,5 @@ body{letter-spacing:-.012em}.sidebar{background:linear-gradient(170deg,#14233f,#
 .demo-separator:before,.demo-separator:after{content:"";flex:1;height:1px;background:#dbe3ed}
 .demo-submit{width:100%;border:1px solid #b9c7dd;background:#fff;color:#274c86;justify-content:center;padding:12px;border-radius:8px;font-weight:700}
 .demo-submit:hover{background:#eef4ff}.demo-disclaimer{font-size:12px!important;color:#64748b;line-height:1.6;margin-top:12px}.demo-notice{margin:0 0 14px;padding:12px 15px;border:1px solid #c9d9f1;border-radius:10px;background:#eef4ff;color:#264673;font-size:13px}
+
+.registration-action{margin-top:16px}.registration-action a{display:flex;text-decoration:none;box-sizing:border-box}.registration-action p{text-align:center;margin:8px 0 0}#personalDetails:not([hidden]){display:grid;gap:12px}

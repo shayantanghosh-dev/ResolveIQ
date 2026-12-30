@@ -91,6 +91,35 @@ class ControllerIntegrationTest {
             jdbcTemplate.update("DELETE FROM employees WHERE employee_id=?",employee);
         }
     }
+    @Test void hostedRegistrationCreatesOnlySyntheticEmployee() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue("true".equals(System.getenv("RESOLVEIQ_PUBLIC_DEMO")));
+        var client=HttpClient.newBuilder().cookieHandler(new java.net.CookieManager(null,java.net.CookiePolicy.ACCEPT_ALL)).build();
+        String base="http://localhost:"+port;
+        var token=client.send(HttpRequest.newBuilder(URI.create(base+"/api/csrf")).GET().build(),HttpResponse.BodyHandlers.ofString());
+        Map<String,String> csrfData=JsonPath.read(token.body(),"$");
+        String name="qa_"+UUID.randomUUID().toString().replace("-","").substring(0,12);
+        String password="disposable-test-password";
+        String json="{\"username\":\""+name+"\",\"password\":\""+password+"\",\"name\":\"Not saved\",\"email\":\"not-saved@example.test\"}";
+        var request=HttpRequest.newBuilder(URI.create(base+"/api/signup")).header("Content-Type","application/json").header(csrfData.get("headerName"),csrfData.get("token")).POST(HttpRequest.BodyPublishers.ofString(json)).build();
+        var created=client.send(request,HttpResponse.BodyHandlers.ofString());
+        assertEquals(200,created.statusCode(),created.body());
+        String username=JsonPath.read(created.body(),"$.username");
+        assertEquals("demo_"+name,username);
+        Integer employee=jdbcTemplate.queryForObject("SELECT employee_id FROM users WHERE username=? AND role='EMPLOYEE'",Integer.class,username);
+        try {
+            assertEquals(username+"@example.test",jdbcTemplate.queryForObject("SELECT email FROM employees WHERE employee_id=?",String.class,employee));
+            assertEquals(409,client.send(request,HttpResponse.BodyHandlers.ofString()).statusCode());
+            String body="username="+username+"&password="+password+"&_csrf="+java.net.URLEncoder.encode(csrfData.get("token"),java.nio.charset.StandardCharsets.UTF_8);
+            assertEquals(302,client.send(HttpRequest.newBuilder(URI.create(base+"/login")).header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString()).statusCode());
+            var tickets=client.send(HttpRequest.newBuilder(URI.create(base+"/api/tickets")).GET().build(),HttpResponse.BodyHandlers.ofString());
+            assertEquals(200,tickets.statusCode());
+            assertTrue(((List<?>)JsonPath.read(tickets.body(),"$")).isEmpty());
+            assertEquals(403,client.send(HttpRequest.newBuilder(URI.create(base+"/api/dashboard")).GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode());
+        } finally {
+            jdbcTemplate.update("DELETE FROM users WHERE employee_id=?",employee);
+            jdbcTemplate.update("DELETE FROM employees WHERE employee_id=?",employee);
+        }
+    }
     @AfterEach void removeAccount(){if(testUsername!=null){jdbcTemplate.update("UPDATE ticket_history SET changed_by_user_id=NULL WHERE changed_by_user_id IN (SELECT user_id FROM users WHERE username=?)",testUsername);jdbcTemplate.update("DELETE FROM users WHERE username=?",testUsername);}}
     private final HttpClient httpClient =
             HttpClient.newBuilder()
