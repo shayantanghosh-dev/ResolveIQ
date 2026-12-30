@@ -20,11 +20,12 @@
   button.disabled=false;
   if($('tryDemo'))$('tryDemo').onclick=async()=>{
    const demoButton=$('tryDemo');demoButton.disabled=true;button.disabled=true;message.textContent='Preparing your sample workspace…';
-   try{const r=await request('/api/demo',{method:'POST',headers:{[t.headerName]:t.token}});if(!r.ok)throw Error(r.status===503?'Demo capacity reached. Please try later.':'Could not create demo workspace.');const v=await r.json();const form=$('signInForm');form.elements.username.value=v.username;form.elements.password.value=v.password;form.submit();}
+   try{const r=await request('/api/demo',{method:'POST',headers:{[t.headerName]:t.token}});if(!r.ok)throw Error(r.status===429?'Too many attempts. Please wait a minute.':r.status===503?'Demo capacity reached. Please try later.':'Could not create demo workspace.');const v=await r.json();const form=$('signInForm');form.elements.username.value=v.username;form.elements.password.value=v.password;form.submit();}
    catch(e){message.textContent=e.message;demoButton.disabled=false;button.disabled=false;}
   };
   const q=new URLSearchParams(location.search);
   if(q.has('error'))message.textContent='Invalid credentials or inactive account.';
+  if(q.has('rate_limited'))message.textContent='Too many sign-in attempts. Please wait a minute and try again.';
   if(q.has('logout'))message.textContent='You have signed out.';
   if(q.has('registered')){
    const username=sessionStorage.getItem('resolveiq-registered-user');sessionStorage.removeItem('resolveiq-registered-user');
@@ -51,7 +52,7 @@
     button.disabled=true;message.textContent='Creating your account…';
     try{
      const r=await request('/api/signup',{method:'POST',headers:{'Content-Type':'application/json',[t.headerName]:t.token},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
-     if(!r.ok)throw Error(({403:'Registration is disabled.',409:'Username or email already in use.',400:'Check your username and password requirements.',503:'Demo capacity reached. Please try later.'})[r.status]||'Registration failed.');
+     if(!r.ok)throw Error(({403:'Registration is disabled.',409:'Username or email already in use.',400:'Check your username and password requirements.',429:'Too many attempts. Please wait a minute.',503:'Demo capacity reached. Please try later.'})[r.status]||'Registration failed.');
      const v=await r.json();sessionStorage.setItem('resolveiq-registered-user',v.username);location.replace('/login.html?registered');
     }catch(x){message.textContent=x.message;button.disabled=false;}
    };
