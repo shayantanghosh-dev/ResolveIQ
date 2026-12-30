@@ -22,6 +22,10 @@ jobs:
       MYSQL_HOST: 127.0.0.1
     steps:
       - uses: actions/checkout@v4
+      - name: Wait for initialized MySQL user
+        run: |
+          for i in {1..30}; do mysql -h "$MYSQL_HOST" -u "$MYSQL_USER" "$MYSQL_DATABASE" -Nse "SELECT 1" && exit 0; sleep 2; done
+          exit 1
       - run: bash database/migrate.sh
       - name: Verify replay preserves records
         run: |

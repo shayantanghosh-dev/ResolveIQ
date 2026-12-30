@@ -41,7 +41,8 @@ def run(page, width):
     page.route("https://**/*", lambda route: route.abort())
     entry = "/login.html" if PROJECT == "ResolveIQ" else "/login" if PROJECT == "stock-easy" else "/"
     start = perf_counter()
-    page.goto(BASE + entry, wait_until="domcontentloaded")
+    response = page.goto(BASE + entry, wait_until="domcontentloaded")
+    assert response and "script-src 'self'" in response.headers.get("content-security-policy", ""), "Missing strict script CSP"
     sign_in = page.get_by_role("button", name="Sign in", exact=True)
     sign_in.wait_for(state="visible")
     # A keyboard user can start tabbing; ensure focus is actually on an interactive control.
@@ -98,7 +99,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for width in WIDTHS:
-            page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+            page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce", bypass_csp=True)
             page.set_default_timeout(20000)
             try:
                 run(page, width)
