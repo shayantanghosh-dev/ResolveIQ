@@ -1,0 +1,34 @@
+# Release readiness checklist
+
+Audit scope: 30 December 2026. This is an engineering portfolio release with synthetic data and free-tier hosting, not a production certification. The controls below distinguish implemented protections from remaining verification or operational work.
+
+| Control | Evidence and remaining work |
+|---|---|
+| Authentication | Spring Security HTTP sessions, BCrypt and secure hosted cookies; guest/signup only on explicit synthetic config. |
+| Authorization | Role-scoped routes, ownership checks and inactive-account revocation. Cross-role tests and controller checks. |
+| Input validation | Ticket and account field constraints, password byte length, prepared JDBC parameters and status transitions. |
+| Database transactions | Ticket changes/history and provisioning use Spring transactions. H2 CI does not substitute for MySQL compatibility testing. |
+| API rate limiting | New bounded per-client login (20/min) and provisioning (8/min) limits; process-local, not distributed. |
+| Error handling | Spring error handlers return generic errors; provisioning throttle returns 429 with Retry-After, login throttle returns to the sign-in page with feedback. |
+| Automated testing | Java 21 H2 tests and package run in CI; new limiter regression tests, local Maven unavailable in audit environment. |
+| Secret management | ADMIN_PASSWORD is injected through hosting; never use a seeded password in public deployment. |
+| Dependency scanning | Weekly OSV dependency scan and Dependabot configuration; verify initial scan and remediate compatible upgrades. |
+| Database migrations | SQL schema, seed, views and one-time upgrade script. Versioned migration runner and forward/backward migration rehearsal outstanding. |
+| Deployment pipeline | GitHub Actions Java 21 CI, Vercel frontend and Render Spring backend. |
+| Application monitoring | GET /healthz readiness and provider logs; no externally configured uptime alert or SLO verified. |
+| Request logging | New correlation ID, method, category, status and timing logs; no query strings or credentials. |
+| Performance testing | H2 hosted smoke and bounded guest quotas; sustained load and MySQL query profiling not run. |
+| Accessibility | Labeled account form, visible password control and semantic tables; full screen-reader/contrast audit outstanding. |
+| Mobile responsiveness | Responsive portal and login; verify narrow viewport and keyboard interaction before release. |
+| Backup and recovery | Hosted H2 is in-memory and disposable. For private MySQL, back up schema and data and verify restore to a fresh database. |
+| Rollback strategy | Record previous Vercel/Render revision; roll back both sides together if incompatible; never roll back SQL blindly. |
+| Code review | PR checklist and reviewable changes; independent human review remains outstanding. |
+| Security testing | Existing ownership, CRUD and transition tests; new limiter unit tests. CSRF and role boundary regression in CI, no adversarial pentest. |
+
+## Release and rollback checklist
+
+1. Review the diff and dependency advisory results. Run the repository CI and all applicable isolated tests; do not deploy a failed build.
+2. Record the currently working deployment revision(s), configuration names (never values), and health endpoint. For persistent data, take a backup before any migration and prove a restore on a separate disposable database.
+3. Deploy the reviewed revision; smoke test anonymous access, sign-in, ownership boundaries, invalid inputs and mobile navigation with synthetic data only. Never stress-test a free public deployment.
+4. Check provider logs, error frequency and response latency. On regression, restore the previous compatible deployment, verify health and test the critical journey again. Data/schema rollback must be separately planned and validated.
+5. Track outstanding controls as release blockers for real production use; do not claim independent review, zero vulnerabilities, availability SLOs or tested disaster recovery without evidence.

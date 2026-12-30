@@ -16,7 +16,7 @@
 
 ResolveIQ centralizes IT support requests into a structured, auditable workflow. Employees submit incidents, technicians work assigned tickets, and administrators manage assignment, service commitments and operational performance. Instead of tracking issues across email and spreadsheets, the application models ownership, state transitions and time-bound service agreements in a relational database.
 
-**[Open the live demo](https://resolveiq-sand.vercel.app/)** · [Screenshots](#live-screenshots) · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing)
+**[Open the live demo](https://resolveiq-sand.vercel.app/)** · [Screenshots](#live-screenshots) · [Architecture](#architecture) · [Local setup](#getting-started) · [API](#api-overview) · [Testing](#testing) · [Deployment](#hosted-portfolio-demonstration) · [Release readiness](docs/RELEASE_READINESS.md)
 
 ### Recruiter walkthrough
 
@@ -67,10 +67,10 @@ flowchart LR
     A --> J[JdbcTemplate]
     R --> J
     J --> H[HikariCP connection pool]
-    H --> D[(MySQL)]
+    H --> D["MySQL (local/private) or H2 (hosted demo)"]
 ```
 
-The frontend and API are served by the same Spring Boot application. Controllers handle HTTP requests, services enforce ticket business rules and repositories execute SQL. Account management uses JdbcTemplate directly. Ticket mutations and history recording use transactions.
+Local/private mode serves the frontend and API from one Spring Boot application. The hosted mode uses Vercel static assets and same-origin rewrites to the Render Spring API, backed by in-memory H2. Controllers handle HTTP requests, services enforce ticket business rules and repositories execute SQL. Account management uses JdbcTemplate directly. Ticket mutations and history recording use transactions.
 
 ### Ticket lifecycle
 
@@ -108,7 +108,7 @@ erDiagram
 |---|---|
 | Backend | Java 21 target, Spring Boot 4.2.0, Spring MVC |
 | Security | Spring Security 7.2.0, BCrypt, HTTP sessions |
-| Persistence | Spring JDBC, JdbcTemplate, HikariCP, MySQL |
+| Persistence | Spring JDBC, JdbcTemplate, HikariCP, MySQL (local), H2 (hosted) |
 | Frontend | HTML5, CSS, vanilla JavaScript, Chart.js 4.4.9 |
 | Build and tests | Maven Wrapper, JUnit, Spring Boot integration tests |
 
@@ -119,6 +119,13 @@ erDiagram
 - JDK 21 or newer, MySQL 8+ and a MySQL client (Workbench or CLI).
 - Internet access for the first Maven Wrapper build.
 - Port 8080 available. The application binds to 127.0.0.1 by default.
+
+Clone the repository first:
+
+```bash
+git clone https://github.com/shayantanghosh-dev/ResolveIQ.git
+cd ResolveIQ
+```
 
 ### 1. Database setup
 
@@ -161,6 +168,7 @@ The public hosted demo is the recommended recruiter experience. For a disposable
 |---|---|---|
 | GET | `/api/me` | Authenticated |
 | GET | `/api/csrf` | CSRF token retrieval |
+| GET | `/api/registration` | Public registration availability |
 | GET | `/api/tickets`, `/api/tickets/{id}` | Role-scoped |
 | GET | `/api/tickets/{id}/history` | Role-scoped |
 | POST | `/api/tickets` | Admin / employee |
@@ -170,8 +178,10 @@ The public hosted demo is the recommended recruiter experience. For a disposable
 | GET / POST | `/api/users` | Admin |
 | PATCH | `/api/users/{id}` | Admin |
 | POST | `/api/signup` | Optional public employee registration |
+| POST | `/api/demo` | Hosted sample employee provisioning |
 | POST | `/api/me/password` | Authenticated |
 | POST | `/logout` | Session logout |
+| GET | `/healthz` | Public readiness |
 
 Mutating requests require the CSRF token returned by `/api/csrf`.
 
@@ -196,17 +206,17 @@ resolveiq/
 
 ## Testing
 
-Run `./mvnw clean verify` (Windows: `.\mvnw.cmd clean verify`). Tests use the configured MySQL database; use a disposable local test database, not production data. The supplied build reports record 51 passed tests (20 controller, 17 service, 9 repository, 4 ownership, 1 context), with zero failures, errors or skips. These are historical results, not a new CI run. See [security review](docs/security-review.md) for remaining verification gaps.
+Run `./mvnw clean verify` (Windows: `.\mvnw.cmd clean verify`). The local default profile uses MySQL; always use a disposable test database. CI uses the independent H2 `hosted-demo` profile and archives Surefire reports. To reproduce the H2 test set, configure `SPRING_PROFILES_ACTIVE=hosted-demo` and `RESOLVEIQ_PUBLIC_DEMO=true` and run `./mvnw -Dserver.servlet.session.cookie.secure=false test`. The supplied build reports record 51 passed tests (20 controller, 17 service, 9 repository, 4 ownership, 1 context), with zero failures, errors or skips. These are historical results, not a fresh count. The additional limiter regression tests cover independent clients, reset and bounded memory. [CI runs](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/ci.yml) · See the [20-control release readiness checklist](docs/RELEASE_READINESS.md) for security, testing, observability, operational limits and recovery procedures. See [security review](docs/security-review.md) for remaining verification gaps.
 
 ## Security and deployment status
 
-The isolated hosted demo is live; the full MySQL mode is designed for local/private use. This is not a production security certification. Before exposing a durable deployment publicly, use HTTPS and secure cookies, disable demo accounts and public signup unless required, use least-privilege database credentials, add login throttling, and complete the live dependency and authorization checks described in [the security review](docs/security-review.md). Report security issues privately rather than posting credentials or sensitive data in issues.
+The isolated hosted demo is live; the full MySQL mode is designed for local/private use. This is not a production security certification. Before exposing a durable deployment publicly, use HTTPS and secure cookies, disable demo accounts and public signup unless required, use least-privilege database credentials, use distributed login throttling, and complete the live dependency and authorization checks described in [the security review](docs/security-review.md). Report security issues privately rather than posting credentials or sensitive data in issues.
 
 ## Roadmap
 
 - AI-assisted technician assignment (not implemented).
 - Expanded role-specific HTTP security tests and deployment hardening.
-- Automated dependency advisory checks.
+- Review results of the weekly OSV dependency scan and compatible Dependabot updates.
 
 No project-wide license has been selected; the bundled Chart.js license is retained.
 
@@ -218,7 +228,7 @@ compatibility mode loaded with the existing synthetic seed records. The original
 and scripts are unchanged. Admin access requires a unique `ADMIN_PASSWORD` configured in the
 hosting dashboard (12–72 UTF-8 bytes; use a strong randomly generated value). Sign in as
 `admin`. Shared demo-password accounts and unrestricted registration are disabled. Public demo mode allows bounded synthetic employee registration only, with no real personal information. HTTPS session cookies are
-secure in the hosted profile. An unauthenticated `/healthz` endpoint exposes only readiness.
+secure in the hosted profile. An unauthenticated `/healthz` endpoint exposes readiness. A bounded process-local guard limits login and employee provisioning attempts and adds request IDs, status and timing logs without credentials or query strings.
 
 **This is a disposable portfolio demonstration:** tickets and account changes are lost on
 restart/redeploy. Do not use it with real IT support or employee records. For durable production

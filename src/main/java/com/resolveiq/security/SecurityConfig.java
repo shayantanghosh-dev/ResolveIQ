@@ -29,6 +29,7 @@ public class SecurityConfig {
      else s.sendRedirect(r.getContextPath()+"/login.html");
    }));
   http.addFilterBefore(new OncePerRequestFilter(){protected void doFilterInternal(HttpServletRequest r,HttpServletResponse s,FilterChain c)throws ServletException,IOException{Account a=Account.current();if(a!=null && db.queryForObject("SELECT COUNT(*) FROM users WHERE user_id=? AND is_active=TRUE AND (role<>'TECHNICIAN' OR EXISTS (SELECT 1 FROM technicians t WHERE t.technician_id=users.technician_id AND t.is_active=TRUE))",Integer.class,a.id())==0){if(r.getSession(false)!=null)r.getSession(false).invalidate();org.springframework.security.core.context.SecurityContextHolder.clearContext();s.setStatus(HttpServletResponse.SC_UNAUTHORIZED);return;}c.doFilter(r,s);}},UsernamePasswordAuthenticationFilter.class);
+  http.addFilterBefore(new RequestGuardFilter(), org.springframework.security.web.csrf.CsrfFilter.class);
   return http.build();
  }
 }
