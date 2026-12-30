@@ -243,6 +243,11 @@ verify access control, rate limiting and dependency advisories, and implement ba
 
 The **Try employee workspace** flow creates a unique synthetic employee account, permits sample ticket inspection and allows synthetic test requests. The demo never shares admin credentials, and employee API authorization restricts ticket access to the employee's own records. Guest workspaces are capped at 40 per instance and ten tickets each; no real workplace details should be entered. The private administrator signs in with the Render `ADMIN_PASSWORD` and can review operations and technician workflows. The free hosted H2 database is disposable. Production/local MySQL mode and its controlled registration policy are unchanged. Enable the public demo only against an isolated synthetic hosted database.
 
+
+### Live end-to-end verification
+
+The [live E2E workflow](https://github.com/shayantanghosh-dev/ResolveIQ/actions/workflows/live-e2e.yml) checks employee registration/sign-in, ticket creation, audit history, account settings, logout and layouts at 1440, 768, 390 and 320 px. [Previous live registration](https://github.com/shayantanghosh-dev/ResolveIQ/actions/runs/52750373151) confirmed the account paths and initial layouts; its ticket lookup used the wrong table selector. Registration is opt-in on manual runs; privileged workflows remain isolated in CI.
+
 ---
 
 <p align="center"><sub>Built by <a href="https://github.com/shayantanghosh-dev">Shayantan Ghosh</a> · Java backend engineering and relational service workflows</sub></p>

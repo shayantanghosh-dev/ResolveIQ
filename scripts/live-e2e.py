@@ -116,12 +116,15 @@ def run(page):
     page.locator("#ticketDescription").fill("Synthetic portfolio QA; no real incident or user.")
     page.locator("#ticketCategory").select_option(index=1)
     page.locator("#ticketPriority").select_option(index=1)
-    page.locator("#submitTicketButton").click()
+    with page.expect_response(lambda r: r.request.method=="POST" and "/api/tickets" in r.url,timeout=120000) as created:
+        page.locator("#submitTicketButton").click()
+    assert created.value.ok, f"Ticket creation HTTP {created.value.status}"
     expect(page.locator("#createTicketModal")).to_be_hidden(timeout=120000)
     page.locator('[data-page="tickets"]').click()
-    expect(page.get_by_role("button",name=title,exact=True)).to_be_visible(timeout=120000)
+    row=page.locator("#ticketsTableBody tr").filter(has_text=title)
+    expect(row).to_be_visible(timeout=120000)
     record("Create synthetic employee ticket","PASS")
-    page.get_by_role("button",name=title,exact=True).click()
+    row.get_by_role("button",name="View",exact=True).click()
     expect(page.locator("#ticketDetailsPanel")).to_be_visible(timeout=120000)
     heading(page,"Audit History")
     layout(page,"Ticket details")
